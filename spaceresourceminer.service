@@ -1,0 +1,14 @@
+[Unit]
+Description=Gunicorn instance to serve SpaceResourceMiner
+After=network.target
+
+[Service]
+User=TattleTale
+Group=www-data
+WorkingDirectory=/home/TattleTale/Gemini/SpaceResourceMiner
+Environment="PATH=/home/TattleTale/Gemini/SpaceResourceMiner/.venv/bin"
+EnvironmentFile=/home/TattleTale/Gemini/SpaceResourceMiner/.env
+ExecStart=/home/TattleTale/Gemini/SpaceResourceMiner/.venv/bin/gunicorn --config gunicorn_config.py app:app
+
+[Install]
+WantedBy=multi-user.target

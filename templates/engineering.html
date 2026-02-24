@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="lcars-container-inner">
+    <h2 style="color: #FF9900;">ENGINEERING DECK</h2>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        
+        <!-- Status Panel -->
+        <div>
+            <h3 style="border-bottom: 2px solid #CC3333; color: #CC3333;">SYSTEM STATUS</h3>
+            
+            <div style="background-color: #111; padding: 15px; border-left: 5px solid #CC3333; margin-bottom: 20px;">
+                <h4 style="margin-top: 0; color: #CC3333;">CHIEF ENGINEER</h4>
+                {% if engineer %}
+                    <span style="font-size: 1.2em; color: #32CD32;">ONLINE: {{ engineer.name }}</span><br>
+                    <span style="color: #888;">SKILL LEVEL: {{ engineer.skill_level }}</span>
+                {% else %}
+                    <span style="font-size: 1.2em; color: #FF4500;">OFFLINE / NOT ASSIGNED</span><br>
+                    <a href="/crew" class="lcars-btn" style="display: inline-block; margin-top: 10px; font-size: 0.8em;">RECRUIT ENGINEER</a>
+                {% endif %}
+            </div>
+
+            <div style="background-color: #111; padding: 15px; border-left: 5px solid #FF9900;">
+                <h4 style="margin-top: 0; color: #FF9900;">ACTIVE VESSEL: {{ ship.name }}</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <span style="color: #888;">HULL INTEGRITY</span><br>
+                        <span style="font-size: 1.2em; color: {% if ship.current_armor < ship.max_armor * 0.5 %}red{% else %}#32CD32{% endif %};">
+                            {{ ship.current_armor|int }} / {{ ship.max_armor|int }}
+                        </span>
+                    </div>
+                    <div>
+                        <span style="color: #888;">SHIELD EMITTERS</span><br>
+                        <span style="font-size: 1.2em; color: #00BFFF;">
+                            {{ ship.current_shield|int }} / {{ ship.max_shield|int }}
+                        </span>
+                    </div>
+                    <div>
+                        <span style="color: #888;">CARGO HOLD</span><br>
+                        <span>{{ current_cargo|int }} / {{ ship.cargo_capacity|int }} g</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Panel -->
+        <div>
+            <h3 style="border-bottom: 2px solid #9932CC; color: #9932CC;">ENGINEERING ACTIONS</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <!-- Field Repair -->
+                <div style="background: #222; padding: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="color: #CC3333;">EMERGENCY FIELD REPAIR</strong><br>
+                        <span style="font-size: 0.8em; color: #aaa;">Restores 25% Hull Integrity.</span><br>
+                        <span style="font-size: 0.8em; color: #FFD700;">COST: 500g Iron-Nickel</span>
+                    </div>
+                    {% if engineer %}
+                        <a href="{{ url_for('perform_eng_action', action='field_repair') }}" class="lcars-btn" style="background-color: #CC3333; color: black;">EXECUTE</a>
+                    {% else %}
+                        <button class="lcars-btn" style="background-color: #555; cursor: not-allowed;" disabled>OFFLINE</button>
+                    {% endif %}
+                </div>
+
+                <!-- Shield Boost -->
+                <div style="background: #222; padding: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="color: #00BFFF;">OVERCHARGE SHIELDS</strong><br>
+                        <span style="font-size: 0.8em; color: #aaa;">Boosts Shields to 150%.</span><br>
+                        <span style="font-size: 0.8em; color: #FFD700;">COST: 100g Energy Crystals</span>
+                    </div>
+                    {% if engineer %}
+                        <a href="{{ url_for('perform_eng_action', action='shield_boost') }}" class="lcars-btn" style="background-color: #00BFFF; color: black;">EXECUTE</a>
+                    {% else %}
+                        <button class="lcars-btn" style="background-color: #555; cursor: not-allowed;" disabled>OFFLINE</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fabrication / Upgrades -->
+    <div style="margin-top: 30px;">
+        <h3 style="border-bottom: 2px solid #32CD32; color: #32CD32;">SHIP FABRICATION & UPGRADES</h3>
+        <p style="color: #aaa;">Permanently upgrade the active starship using raw materials and credits.</p>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            <!-- Armor Upgrade -->
+            <div style="background-color: #1a1a1a; border: 1px solid #CC3333; padding: 15px;">
+                <h4 style="color: #CC3333; margin-top: 0;">NANOFIBER HULL PLATING</h4>
+                <div style="font-size: 0.9em; margin-bottom: 10px;">
+                    LEVEL: <span style="color: white;">{{ upgrades.get('armor', 0) }} / 5</span>
+                </div>
+                <p style="font-size: 0.8em; color: #ccc;">Increases Max Hull Integrity by 10%.</p>
+                
+                {% set lvl = upgrades.get('armor', 0) %}
+                {% if lvl < 5 %}
+                    <div style="background: #333; padding: 10px; font-size: 0.8em;">
+                        <strong>COST:</strong><br>
+                        - €{{ "{:,.0f}".format(5000 * (lvl + 1)) }}<br>
+                        - {{ 100 * (lvl + 1) }}g Iron-Nickel
+                    </div>
+                    <a href="{{ url_for('craft_upgrade', ship_id=ship.id, upgrade_type='armor') }}" class="lcars-btn" style="margin-top: 10px; width: 100%; text-align: center; background-color: #CC3333;">FABRICATE</a>
+                {% else %}
+                    <div style="text-align: center; color: #32CD32; font-weight: bold; margin-top: 20px;">MAX LEVEL</div>
+                {% endif %}
+            </div>
+
+            <!-- Shield Upgrade -->
+            <div style="background-color: #1a1a1a; border: 1px solid #00BFFF; padding: 15px;">
+                <h4 style="color: #00BFFF; margin-top: 0;">HARMONIC SHIELD MATRIX</h4>
+                <div style="font-size: 0.9em; margin-bottom: 10px;">
+                    LEVEL: <span style="color: white;">{{ upgrades.get('shield', 0) }} / 5</span>
+                </div>
+                <p style="font-size: 0.8em; color: #ccc;">Increases Max Shield Capacity by 10%.</p>
+                
+                {% set lvl = upgrades.get('shield', 0) %}
+                {% if lvl < 5 %}
+                    <div style="background: #333; padding: 10px; font-size: 0.8em;">
+                        <strong>COST:</strong><br>
+                        - €{{ "{:,.0f}".format(10000 * (lvl + 1)) }}<br>
+                        - {{ 20 * (lvl + 1) }}g Gold
+                    </div>
+                    <a href="{{ url_for('craft_upgrade', ship_id=ship.id, upgrade_type='shield') }}" class="lcars-btn" style="margin-top: 10px; width: 100%; text-align: center; background-color: #00BFFF; color: black;">FABRICATE</a>
+                {% else %}
+                    <div style="text-align: center; color: #32CD32; font-weight: bold; margin-top: 20px;">MAX LEVEL</div>
+                {% endif %}
+            </div>
+
+            <!-- Cargo Upgrade -->
+            <div style="background-color: #1a1a1a; border: 1px solid #FFD700; padding: 15px;">
+                <h4 style="color: #FFD700; margin-top: 0;">DIMENSIONAL CARGO BAY</h4>
+                <div style="font-size: 0.9em; margin-bottom: 10px;">
+                    LEVEL: <span style="color: white;">{{ upgrades.get('cargo', 0) }} / 5</span>
+                </div>
+                <p style="font-size: 0.8em; color: #ccc;">Increases Cargo Capacity by 20%.</p>
+                
+                {% set lvl = upgrades.get('cargo', 0) %}
+                {% if lvl < 5 %}
+                    <div style="background: #333; padding: 10px; font-size: 0.8em;">
+                        <strong>COST:</strong><br>
+                        - €{{ "{:,.0f}".format(8000 * (lvl + 1)) }}<br>
+                        - {{ 50 * (lvl + 1) }}g Titanium
+                    </div>
+                    <a href="{{ url_for('craft_upgrade', ship_id=ship.id, upgrade_type='cargo') }}" class="lcars-btn" style="margin-top: 10px; width: 100%; text-align: center; background-color: #FFD700; color: black;">FABRICATE</a>
+                {% else %}
+                    <div style="text-align: center; color: #32CD32; font-weight: bold; margin-top: 20px;">MAX LEVEL</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

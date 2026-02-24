@@ -1,0 +1,117 @@
+body {
+    background-color: black;
+    color: #FFCC99; /* LCARS Beige text */
+    font-family: 'Arial Narrow', 'Helvetica', sans-serif;
+    margin: 0;
+    padding: 0;
+    text-transform: uppercase;
+}
+
+.lcars-container {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    grid-template-rows: 100px 1fr;
+    height: 100vh;
+    gap: 10px;
+    padding: 10px;
+}
+
+.lcars-header {
+    grid-column: 1 / -1;
+    background-color: #CC99CC; /* Galaxy Purple */
+    border-bottom-right-radius: 50px;
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    font-size: 2em;
+    font-weight: bold;
+    color: black;
+    text-align: right;
+    justify-content: flex-end;
+}
+
+.lcars-sidebar {
+    background-color: #FF9900; /* LCARS Orange */
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 30px;
+    height: 100%;
+    width: 100%;
+    position: relative;
+}
+
+.lcars-sidebar::after {
+    content: '';
+    position: absolute;
+    top: -10px;
+    right: 0;
+    width: 100px;
+    height: 20px;
+    background-color: black;
+}
+
+.lcars-main {
+    padding: 20px;
+    border-top: 5px solid #FF9900;
+    border-left: 5px solid #FF9900;
+    border-radius: 20px 0 0 0;
+    overflow: auto;
+}
+
+h1, h2, h3 {
+    color: #99CCFF;
+}
+
+button, .lcars-btn {
+    background-color: #CC99CC;
+    color: black;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1.2em;
+    font-weight: bold;
+    border-radius: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin: 5px;
+}
+
+button:hover, .lcars-btn:hover {
+    background-color: #FFCC99;
+}
+
+.lcars-input {
+    background-color: #333;
+    color: #FF9900;
+    border: 2px solid #CC99CC;
+    padding: 10px;
+    font-size: 1.2em;
+    font-family: 'Arial Narrow', sans-serif;
+    border-radius: 10px;
+    width: 100px;
+}
+
+.resource-list {
+    margin-top: 20px;
+    border: 1px solid #333;
+    padding: 10px;
+}
+
+.resource-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #333;
+    padding: 10px 0;
+}
+
+.data-block {
+    background-color: #111;
+    padding: 15px;
+    border-left: 5px solid #FF9900;
+    margin-bottom: 20px;
+}
+
+.value-highlight {
+    color: #FF9900;
+    font-size: 1.5em;
+}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; margin-top: 50px;">
+    <h2>DATA ARCHIVIST SUB-SYSTEM</h2>
+    <p>SELECT THE DESIRED FORMAT FOR THE MISSION EXPORT DATA:</p>
+    <br>
+    
+    <div style="display: flex; justify-content: center; gap: 30px; margin-top: 20px;">
+        <!-- PDF -->
+        <div class="data-block" style="width: 250px;">
+            <h3>PDF DOCUMENT</h3>
+            <p style="font-size: 0.8em; color: #AAA;">Formal mission status report for command review.</p>
+            <a href="/export/pdf" class="lcars-btn" style="background-color: #CC3333; color: white;">GENERATE PDF</a>
+        </div>
+
+        <!-- Spreadsheet -->
+        <div class="data-block" style="width: 250px;">
+            <h3>SPREADSHEET</h3>
+            <p style="font-size: 0.8em; color: #AAA;">Raw inventory and equipment data in .xlsx format.</p>
+            <a href="/export/spreadsheet" class="lcars-btn" style="background-color: #228B22; color: white;">GENERATE XLSX</a>
+        </div>
+
+        <!-- PowerPoint -->
+        <div class="data-block" style="width: 250px;">
+            <h3>POWERPOINT</h3>
+            <p style="font-size: 0.8em; color: #AAA;">Executive briefing slides for project stakeholders.</p>
+            <a href="/export/powerpoint" class="lcars-btn" style="background-color: #FF9900; color: black;">GENERATE PPTX</a>
+        </div>
+    </div>
+
+    <br><br>
+    <a href="/" class="lcars-btn">CANCEL EXPORT</a>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="lcars-container-inner">
+    <h2>ORBITAL OPERATIONS: {{ planet.name }}</h2>
+    
+    <div style="display: flex; gap: 20px;">
+        <!-- Planetary Map with Overlay -->
+        <div style="border: 2px solid #00BFFF; width: 800px; position: relative;">
+            <img src="{{ url_for('surface_map', planet_id=planet.id) }}" alt="Surface Map" style="width: 100%; display: block;">
+            
+            <!-- Interactive POI Overlay -->
+            {% for poi in pois %}
+            <a href="{{ url_for('inspect_poi', planet_id=planet.id, poi_id=poi.id) }}" 
+               class="poi-marker"
+               style="position: absolute; left: {{ poi.x - 12 }}px; top: {{ poi.y - 12 }}px; width: 24px; height: 24px; border: 2px solid {{ poi.color }}; border-radius: 50%; display: block; cursor: pointer; transition: transform 0.2s;"
+               onmouseover="this.style.transform='scale(1.5)'; this.style.backgroundColor='rgba(255,255,255,0.2)'"
+               onmouseout="this.style.transform='scale(1)'; this.style.backgroundColor='transparent'"
+               title="INSPECT {{ poi.type }}">
+            </a>
+            {% endfor %}
+
+            <div style="background-color: #002233; padding: 5px; font-size: 0.8em; color: #00BFFF;">
+                SURFACE TOPOGRAPHY SCAN COMPLETE. TYPE: {{ planet.type.upper() }} | {{ pois|length }} POINTS OF INTEREST DETECTED.
+            </div>
+        </div>
+        
+        <!-- Orbital Ops Sidebar -->
+        <div style="width: 300px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="background-color: #222; padding: 15px; border: 1px solid #555;">
+                <h4 style="color: #FF9900; margin-top: 0;">PLANET DETAILS</h4>
+                <p style="font-size: 0.9em; margin: 5px 0;">CLASS: {{ planet.type }}</p>
+                <p style="font-size: 0.9em; margin: 5px 0;">DISCOVERED: {{ planet.discovery_date }}</p>
+                <p style="font-size: 0.9em; color: #888;">{{ planet.description }}</p>
+            </div>
+            
+            <a href="{{ url_for('hack_planet', planet_id=planet.id) }}" class="lcars-btn" style="background-color: #FF4500; color: black; text-align: center;">
+                INITIATE DATA HACK
+            </a>
+            
+            <div style="background-color: #111; padding: 15px; border: 1px solid #00BFFF; margin-top: 10px;">
+                <h4 style="color: #00BFFF; margin: 0 0 10px 0; font-size: 0.9em;">AWAY TEAM OPERATIONS</h4>
+                <a href="{{ url_for('land_on_planet', planet_id=planet.id) }}" class="lcars-btn" style="background-color: #00BFFF; color: black; text-align: center; display: block; margin-bottom: 5px;">
+                    INITIATE LANDING
+                </a>
+                
+                {% if teleporter_unlocked %}
+                <a href="{{ url_for('teleport', planet_id=planet.id) }}" class="lcars-btn" style="background-color: #00FF00; color: black; text-align: center; display: block; font-weight: bold;">
+                    BEAM TO SURFACE
+                </a>
+                {% else %}
+                <div style="font-size: 0.7em; color: #444; text-align: center; border: 1px solid #333; padding: 5px;">
+                    TELEPORTER OFFLINE<br>(Inadequate Tech Level)
+                </div>
+                {% endif %}
+            </div>
+            
+            <a href="javascript:history.back()" class="lcars-btn" style="background-color: #444; text-align: center; margin-top: auto;">
+                RETURN TO SECTOR SCAN
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

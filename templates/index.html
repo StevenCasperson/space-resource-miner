@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; margin-top: 30px;">
+    <h1>SYSTEM ONLINE</h1>
+    <p>ASTEROID MINING PROTOCOL: INITIATED</p>
+    <p>ORIGIN: TERRA (0, 0, 0)</p>
+    
+    <div class="data-block" style="display: inline-block; text-align: left; margin-top: 20px;">
+        <form action="/scan" method="post">
+            <h3>INPUT SCAN COORDINATES</h3>
+            <div style="margin-bottom: 10px;">
+                <label for="coord_x">SECTOR X:</label>
+                <input type="number" id="coord_x" name="coord_x" value="0" class="lcars-input">
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label for="coord_y">SECTOR Y:</label>
+                <input type="number" id="coord_y" name="coord_y" value="0" class="lcars-input">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label for="coord_z">SECTOR Z (DEPTH):</label>
+                <input type="number" id="coord_z" name="coord_z" value="0" class="lcars-input">
+            </div>
+            
+            <div style="text-align: right;">
+                <button type="submit" style="font-size: 1.5em; padding: 15px 30px;">INITIATE SENSOR SCAN</button>
+            </div>
+        </form>
+    </div>
+    
+    <br><br>
+    <a href="/reset" class="lcars-btn" style="font-size: 0.8em; background-color: #CC3333;">RESET MISSION CLOCK</a>
+</div>
+{% endblock %}

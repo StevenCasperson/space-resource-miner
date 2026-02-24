@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="lcars-container-inner">
+    <h2 style="color: #00BFFF;">STELLAR CARTOGRAPHY / ASTROMETRICS</h2>
+    <p style="color: #888;">Database of all known planetary bodies in the sector.</p>
+
+    <div style="margin-top: 20px;">
+        {% if planets %}
+            <table style="width: 100%; border-collapse: collapse; background-color: #111;">
+                <thead>
+                    <tr style="background-color: #00BFFF; color: black;">
+                        <th style="padding: 10px; text-align: left;">PLANET NAME</th>
+                        <th style="padding: 10px; text-align: left;">COORDINATES [X, Y, Z]</th>
+                        <th style="padding: 10px; text-align: left;">CLASS</th>
+                        <th style="padding: 10px; text-align: left;">DISCOVERED</th>
+                        <th style="padding: 10px; text-align: right;">OPERATIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in planets %}
+                    <tr style="border-bottom: 1px solid #333;">
+                        <td style="padding: 10px; font-weight: bold; color: #FFF;">{{ p.name }}</td>
+                        <td style="padding: 10px; font-family: monospace; color: #FF9900;">
+                            [{{ p.sector_x }}, {{ p.sector_y }}, {{ p.sector_z }}]
+                        </td>
+                        <td style="padding: 10px; color: #AAA;">{{ p.type }}</td>
+                        <td style="padding: 10px; color: #888;">{{ p.discovery_date }}</td>
+                        <td style="padding: 10px; text-align: right;">
+                            <a href="{{ url_for('orbit_planet', planet_id=p.id) }}" class="lcars-btn" style="font-size: 0.7em; background-color: #00BFFF; color: black;">ENTER ORBIT</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>NO PLANETS DISCOVERED YET. COMMENCE DEEP SPACE SCANS.</p>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 30px; background-color: #222; padding: 15px; border-left: 5px solid #FF9900;">
+        <h4 style="color: #FF9900; margin-top: 0;">LOG ENTRY: EXPLORATION ADVISORY</h4>
+        <p style="font-size: 0.9em; line-height: 1.4;">
+            Planet discovery is a stochastic process. Every time a new sector is scanned, there is a <strong>20% chance</strong> of detecting a previously unknown planetary body. 
+            Once discovered, a planet is permanently logged in this database for orbital and planetside operations.
+        </p>
+    </div>
+</div>
+{% endblock %}

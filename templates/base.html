@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Space Resource Scanner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="lcars-container">
+        <!-- Top Bar -->
+        <div class="lcars-header">
+            <div style="flex-grow: 1; text-align: left; font-size: 0.5em; display: flex; align-items: center;">
+                <a href="/" class="lcars-btn" style="font-size: 1.5em; margin-right: 20px;">SCANNER</a>
+                <a href="/astrometrics" class="lcars-btn" style="font-size: 1.5em; background-color: #00BFFF; color: black;">ASTROMETRICS</a>
+                <div style="display: inline-block; margin-right: 20px;">
+                    <label style="color: black; font-weight: bold;">SELECT COUNTRY:</label>
+                    <select onchange="location = this.value;" style="background: black; color: #FF9900; padding: 5px; border: none; font-family: inherit;">
+                        {% for c in all_countries %}
+                        <option value="{{ url_for('set_country', country_id=c.id) }}" 
+                            {% if session.get('selected_country_id') == c.id %}selected{% endif %}>
+                            {{ c.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <a href="/resources" class="lcars-btn" style="font-size: 1.5em;">RESOURCES</a>
+                <a href="/equipment" class="lcars-btn" style="font-size: 1.5em;">EQUIPMENT</a>
+                <a href="/engineering" class="lcars-btn" style="font-size: 1.5em; background-color: #CC3333; color: black;">ENGINEERING</a>
+                <a href="/shipyard" class="lcars-btn" style="font-size: 1.5em; background-color: #9370DB; color: white;">SHIPYARD</a>
+                <a href="/crew" class="lcars-btn" style="font-size: 1.5em; background-color: #FF4500; color: black;">CREW</a>
+                <a href="/training" class="lcars-btn" style="font-size: 1.5em; background-color: #0099CC;">TRAINING</a>
+            </div>
+            <div style="text-align: right; display: flex; align-items: center; gap: 15px;">
+                {% if active_ship %}
+                <div style="text-align: center; background: rgba(0,0,0,0.3); padding: 5px; border-radius: 10px;">
+                    <img src="{{ url_for('ship_visual', ship_class=active_ship.class) }}" style="height: 40px; transform: rotate(90deg);"><br>
+                    <span style="font-size: 0.3em; color: white;">{{ active_ship.name }}</span>
+                </div>
+                {% endif %}
+                <div style="text-align: right;">
+                    SPACE RESOURCE MINER<br>
+                    <span style="color: #FFD700; font-size: 0.8em;">FUNDS: €{{ "{:,.0f}".format(current_funds) }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="lcars-sidebar">
+            <div style="padding: 20px 10px; color: black; font-weight: bold; text-align: right;">
+                SYS<br>RDY<br><br>
+                {{ session.get('selected_country_name', 'GLOBAL')[:3] }}<br>CMD<br><br>
+                02-26
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="lcars-main">
+            <div style="min-height: calc(100% - 60px);">
+                {% block content %}{% endblock %}
+            </div>
+            
+            <!-- Global Footer Button -->
+            <div style="border-top: 2px solid #333; padding-top: 10px; margin-top: 20px; text-align: right;">
+                <a href="/save_options" class="lcars-btn" style="background-color: #999; font-size: 0.8em;">SAVE DATA TO FILE</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

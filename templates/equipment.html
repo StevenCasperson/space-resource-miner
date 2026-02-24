@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>FLEET STATUS & REQUISITION</h2>
+<h3>OPERATOR: {{ session.get('selected_country_name') }}</h3>
+
+<div style="margin-bottom: 40px;">
+    <h3>CURRENT FLEET INVENTORY</h3>
+    {% if owned_fleet %}
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        {% for item in owned_fleet %}
+        <div class="data-block" style="border-left: 5px solid {% if item.durability > 50 %}#228B22{% elif item.durability > 20 %}#FF9900{% else %}#CC3333{% endif %};">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h4 style="margin: 0;">{{ item.name }}</h4>
+                    <p style="font-size: 0.8em; color: #AAA; margin: 5px 0;">TYPE: {{ item.type.upper() }}</p>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-weight: bold; color: {% if item.durability > 50 %}#228B22{% elif item.durability > 20 %}#FF9900{% else %}#CC3333{% endif %};">
+                        DURABILITY: {{ "%.1f"|format(item.durability) }}%
+                    </span>
+                </div>
+            </div>
+            
+            <div style="background-color: #333; height: 10px; border-radius: 5px; margin: 10px 0; overflow: hidden;">
+                <div style="background-color: {% if item.durability > 50 %}#228B22{% elif item.durability > 20 %}#FF9900{% else %}#CC3333{% endif %}; height: 100%; width: {{ item.durability }}%;"></div>
+            </div>
+
+            {% if item.durability < 100 %}
+                <a href="{{ url_for('repair', ce_id=item.instance_id) }}" class="lcars-btn" style="background-color: #4169E1; font-size: 0.8em; padding: 5px 10px;">REPAIR UNIT</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: #AAA; font-style: italic;">No equipment currently in fleet.</p>
+    {% endif %}
+</div>
+
+<hr style="border: 0; border-top: 1px solid #444; margin: 30px 0;">
+
+<h3>EQUIPMENT CATALOG</h3>
+<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+    {% for item in equipment %}
+    <div class="data-block" style="border-left: 5px solid {% if item.owned %}#228B22{% else %}{% if item.can_buy %}#FF9900{% else %}#CC3333{% endif %}{% endif %};">
+        <h3>{{ item.name }}</h3>
+        <p style="font-size: 0.8em; color: #AAA;">TYPE: {{ item.type.upper() }}</p>
+        <p>{{ item.description }}</p>
+        
+        <div style="background-color: #222; padding: 5px; font-size: 0.9em; margin: 10px 0;">
+            REQUIRED SKILL: {{ item.req_skill_code.upper() }} (LV {{ item.req_skill_level }})<br>
+            <span style="color: {% if item.can_buy %}#228B22{% else %}#CC3333{% endif %};">
+                CURRENT STATUS: {{ item.skill_status }}
+            </span>
+        </div>
+        
+        <div style="margin-top: 20px; text-align: center;">
+            {% if item.owned %}
+                <button class="lcars-btn" style="background-color: #228B22; cursor: default;" disabled>ACQUIRED</button>
+            {% else %}
+                <p>COST: €{{ "{:,.0f}".format(item.cost) }}</p>
+                {% if item.can_buy %}
+                    {% if current_funds >= item.cost %}
+                        <a href="{{ url_for('buy_equipment', equip_id=item.id) }}" class="lcars-btn">PURCHASE</a>
+                    {% else %}
+                        <button class="lcars-btn" style="background-color: #333; color: #555; cursor: not-allowed;" disabled>INSUFFICIENT FUNDS</button>
+                    {% endif %}
+                {% else %}
+                    <a href="/training" class="lcars-btn" style="background-color: #CC3333; font-size: 0.8em;">SKILL TOO LOW - TRAIN</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

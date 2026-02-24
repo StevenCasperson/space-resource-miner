@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>PERSONNEL TRAINING CENTER</h2>
+<h3>ACADEMY: {{ session.get('selected_country_name') }}</h3>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    {% for skill in skills %}
+    <div class="data-block" style="border-left: 5px solid #0099CC;">
+        <h3>{{ skill.name }}</h3>
+        <p>{{ skill.description }}</p>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; background-color: #111; padding: 10px;">
+            <div style="font-size: 1.5em; font-weight: bold; color: #0099CC;">
+                LEVEL {{ skill.level }}
+            </div>
+            
+            <div>
+                {% if skill.level < 3 %}
+                    {% set cost = 50000 if skill.level == 1 else 250000 %}
+                    <p style="text-align: right; margin: 0; font-size: 0.8em;">NEXT LEVEL COST: €{{ "{:,.0f}".format(cost) }}</p>
+                    
+                    {% if current_funds >= cost %}
+                        <a href="{{ url_for('train', skill_code=skill.skill_code) }}" class="lcars-btn" style="background-color: #0099CC; color: white;">
+                            TRAIN LEVEL {{ skill.level + 1 }}
+                        </a>
+                    {% else %}
+                        <button class="lcars-btn" style="background-color: #333; color: #555;" disabled>INSUFFICIENT FUNDS</button>
+                    {% endif %}
+                {% else %}
+                    <span style="color: #228B22; font-weight: bold;">MAX LEVEL ACHIEVED</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<br>
+<div style="text-align: center;">
+    <a href="/equipment" class="lcars-btn">RETURN TO EQUIPMENT REQUISITION</a>
+</div>
+{% endblock %}

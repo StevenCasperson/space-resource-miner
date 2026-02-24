@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.env
+*.db
+data/
+flask_app.log
+gunicorn.log
+tunnel.log
+SpaceResourceMiner.zip
+SpaceResourceMiner_Project.zip
+Help from Gemini to Production.odt
+*.odt
+Space_Resource_Miner/
+.DS_Store
+*.swp
+.~lock.*
+init-letsencrypt.sh

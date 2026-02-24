@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.git/
+.gitignore
+*.db
+data/
+flask_app.log
+SpaceResourceMiner.zip
+SpaceResourceMiner_Project.zip
+Help from Gemini to Production.odt
+*.odt

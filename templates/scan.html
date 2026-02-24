@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #FF9900; margin-bottom: 10px;">
+    <h2>SENSOR SCAN ANALYSIS</h2>
+    <div style="text-align: right; color: #FF9900;">
+        MISSION DATE: {{ mission_date }}<br>
+        ELAPSED TIME: T+{{ days_elapsed }} DAYS
+    </div>
+</div>
+
+<div style="display: flex; gap: 20px;">
+    <!-- Map Display -->
+    <div style="border: 2px solid #FF9900; width: 800px;">
+        <img src="{{ url_for('scan_image', scan_id=scan_id) }}" alt="Sensor Map" style="width: 100%; display: block;">
+        <div style="background-color: #111; padding: 5px; font-size: 0.8em; color: #999;">
+            VISUAL: SECTOR [{{ center_x }}, {{ center_y }}, {{ center_z }}] | 1 UNIT = 1000 KM
+        </div>
+    </div>
+    
+    <!-- Results List & Side Panel -->
+    <div style="flex-grow: 1; display: flex; flex-direction: column;">
+        <h3>DETECTED OBJECTS</h3>
+        
+        <div style="margin-bottom: 10px; display: flex; gap: 10px;">
+            <a href="/" class="lcars-btn" style="font-size: 0.8em; flex: 1;">NEW COORDINATES</a>
+            
+            {% if has_mirror %}
+            <a href="{{ url_for('historical_scan', scan_id=scan_id) }}" class="lcars-btn" style="font-size: 0.8em; background-color: #00FF7F; color: black; flex: 1; text-align: center;">
+                QUANTUM MIRROR
+            </a>
+            {% endif %}
+        </div>
+
+        {% if results %}
+            <div class="resource-list" style="max-height: 400px; overflow-y: auto;">
+                {% for item in results %}
+                <div class="resource-item" style="{% if selected_index == loop.index0 %}background-color: #333; border-left: 5px solid #FF9900;{% endif %}">
+                    <div>
+                        <span style="color: {{ item.color_hex if item.color_hex else '#FFF' }}; font-size: 1.2em; border: 1px solid white; padding: 0 4px;">{% if item.type == 'planet' %}P{% else %}#{{ item.scan_index }}{% endif %}</span> 
+                        <strong style="font-size: 1.1em; margin-left: 5px;">{{ item.name }}</strong>
+                        <br>
+                        <span style="color: #888;">
+                            {% if item.type == 'resource' %}
+                                REQ: {{ item.required_equipment.upper() }}
+                            {% elif item.type == 'planet' %}
+                                CLASS: {{ item.planet_type.upper() }}
+                            {% elif item.type == 'echo' %}
+                                TEMPORAL ECHO
+                            {% else %}
+                                TYPE: {{ item.phen_type.upper() }} (PHENOMENON)
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <!-- Select Button -->
+                    <a href="{{ url_for('scan', scan_id=scan_id, selected_index=loop.index0) }}" class="lcars-btn" style="font-size: 0.8em;">
+                        SELECT
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Side Panel (Appears when item selected) -->
+            {% if selected_item %}
+            <div style="margin-top: 20px; border-top: 5px solid {% if selected_item.type == 'resource' %}#CC99CC{% elif selected_item.type == 'planet' %}#00BFFF{% else %}#FF4500{% endif %}; padding-top: 10px;">
+                <h4>TARGET LOCKED: {{ selected_item.name }}</h4>
+                
+                {% if selected_item.type == 'planet' %}
+                     <div style="background-color: #003366; padding: 10px; margin-bottom: 10px; border: 1px solid #00BFFF;">
+                        <img src="{{ url_for('planet_visual', planet_type=selected_item.planet_type, planet_name=selected_item.name) }}" 
+                             alt="Planet Visual" 
+                             style="width: 100%; border: 1px solid #00BFFF; margin-bottom: 10px; display: block;">
+                        
+                        <p style="margin: 0; color: #00BFFF; font-weight: bold;">PLANETARY BODY CONFIRMED</p>
+                        <p style="font-size: 0.9em;">{{ selected_item.description }}</p>
+                        <p style="font-size: 0.8em; color: #AAA;">TYPE: {{ selected_item.planet_type }}</p>
+                    </div>
+                    <div style="background-color: #222; color: #888; padding: 10px; text-align: center; border: 1px solid #444;">
+                        PLANET LOGGED IN DATABASE.<br>
+                        (Future Expansion: Colony Establishment)<br><br>
+                        
+                        <a href="{{ url_for('orbit_planet', planet_id=selected_item.id if selected_item.id else 0) }}" class="lcars-btn" style="background-color: #00BFFF; color: black; font-size: 0.8em; display: inline-block; margin-right: 10px;">
+                            ENTER STANDARD ORBIT
+                        </a>
+                        
+                        <a href="{{ url_for('hack_planet', planet_id=selected_item.id if selected_item.id else 0) }}" class="lcars-btn" style="background-color: #FF4500; color: black; font-size: 0.8em; display: inline-block;">
+                            INITIATE DATA HACK
+                        </a>
+                    </div>
+                {% elif selected_item.type == 'phenomenon' %}
+                    <div style="background-color: #222; padding: 10px; margin-bottom: 10px; border: 1px solid #FF4500;">
+                        <p style="margin: 0; color: #FF4500; font-weight: bold;">PHENOMENON DETECTED</p>
+                        <p style="font-size: 0.9em;">{{ selected_item.description }}</p>
+                        <p style="font-size: 0.8em; color: #AAA;">RISK LEVEL: {{ (selected_item.risk_factor * 100)|int }}% | DURABILITY IMPACT: {{ selected_item.durability_impact }}%</p>
+                    </div>
+                {% elif selected_item.type == 'echo' %}
+                    <div style="background-color: #002211; padding: 15px; margin-bottom: 10px; border: 1px solid #00FF7F;">
+                        <p style="margin: 0; color: #00FF7F; font-weight: bold;">TEMPORAL ECHO CONFIRMED</p>
+                        <p style="font-size: 0.9em; color: #DDD;">{{ selected_item.description }}</p>
+                        <p style="font-size: 0.8em; color: #00FF7F;">DATA HARVEST POTENTIAL: HIGH</p>
+                        <hr style="border: 0; border-top: 1px solid #333;">
+                        <p style="font-size: 0.7em; color: #888;">Note: Echoes cannot be physically mined, but data can be extracted for funds.</p>
+                        
+                        <a href="{{ url_for('inspect_poi', planet_id=0, poi_id=999) }}" class="lcars-btn" style="background-color: #00FF7F; color: black; display: block; text-align: center; font-size: 0.8em;">
+                            EXTRACT TEMPORAL DATA
+                        </a>
+                    </div>
+                {% endif %}
+
+                {% if selected_item.type == 'resource' or selected_item.type == 'phenomenon' %}
+                    {% if can_mine %}
+                        <a href="{{ url_for('predict', scan_id=scan_id, resource_index=selected_index) }}" 
+                           class="lcars-btn" 
+                           style="background-color: #228B22; color: white; display: block; text-align: center;">
+                           {% if selected_item.type == 'resource' %}GO MINING{% else %}COMMENCE HARVEST{% endif %}
+                        </a>
+                    {% else %}
+                        <div style="background-color: #330000; color: red; padding: 10px; border: 1px solid red; text-align: center;">
+                            WARNING: {{ mining_message }}<br>
+                            <a href="/equipment" style="color: #FF9900;">ACQUIRE EQUIPMENT</a>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+            {% endif %}
+
+        {% else %}
+            <div class="data-block">
+                <p>SECTOR EMPTY.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

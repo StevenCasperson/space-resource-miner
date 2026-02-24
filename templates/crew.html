@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="lcars-container-inner">
+    <h2>PERSONNEL DATABASE</h2>
+    
+    <div style="display: flex; gap: 20px;">
+        <!-- Active Crew List -->
+        <div style="flex-grow: 1;">
+            {% if crew %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                {% for member in crew %}
+                <div class="crew-card" style="background-color: #222; border: 1px solid #FF9900; padding: 10px; position: relative;">
+                    <div style="position: absolute; top: 0; right: 0; background: {% if member.role == 'Hacker' %}#FF4500{% elif member.role == 'Medical' %}#0099CC{% elif member.role == 'Science' %}#32CD32{% else %}#FFD700{% endif %}; color: black; padding: 2px 5px; font-weight: bold; font-size: 0.8em;">
+                        {{ member.role.upper() }}
+                    </div>
+                    <h4 style="margin: 0 0 5px 0; color: white;">{{ member.name }}</h4>
+                    <p style="font-size: 0.9em; color: #aaa; margin: 0;">{{ member.description }}</p>
+                    <p style="font-size: 0.8em; margin: 5px 0;">STATUS: <span style="color: {% if member.status == 'Active' %}#00FF00{% else %}#FF0000{% endif %};">{{ member.status.upper() }}</span></p>
+                    <p style="font-size: 0.8em;">SKILL LEVEL: {{ member.skill_level }}</p>
+                    
+                    <a href="{{ url_for('train_officer', crew_id=member.id) }}" class="lcars-btn" style="font-size: 0.6em; background-color: #99CCFF; color: black; display: inline-block; padding: 5px 10px;">
+                        TRAIN OFFICER (€{{ "{:,.0f}".format(500000 * member.skill_level) }})
+                    </a>
+
+                    {% if member.role == 'Hacker' %}
+                    <div style="margin-top: 5px; font-size: 0.7em; color: #FF4500;">
+                        SPECIALTY: SYSTEM INFILTRATION
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p>NO CREW ASSIGNED. RECRUITMENT RECOMMENDED.</p>
+            {% endif %}
+        </div>
+        
+        <!-- Recruitment Sidebar -->
+        <div style="width: 300px; border-left: 2px solid #555; padding-left: 20px;">
+            <h3>RECRUITMENT</h3>
+            <p style="font-size: 0.9em; color: #888;">Cost: €1,000,000 per officer</p>
+            
+            <a href="{{ url_for('recruit', role='Hacker') }}" class="lcars-btn" style="display: block; margin-bottom: 10px; background-color: #FF4500; color: black; text-align: center;">
+                RECRUIT HACKER
+            </a>
+            <a href="{{ url_for('recruit', role='Science') }}" class="lcars-btn" style="display: block; margin-bottom: 10px; background-color: #32CD32; color: black; text-align: center;">
+                RECRUIT SCIENTIST
+            </a>
+            <a href="{{ url_for('recruit', role='Medical') }}" class="lcars-btn" style="display: block; margin-bottom: 10px; background-color: #0099CC; color: black; text-align: center;">
+                RECRUIT MEDICAL
+            </a>
+            <a href="{{ url_for('recruit', role='Captain') }}" class="lcars-btn" style="display: block; margin-bottom: 10px; background-color: #FFD700; color: black; text-align: center;">
+                RECRUIT CAPTAIN
+            </a>
+            <a href="{{ url_for('recruit', role='Engineer') }}" class="lcars-btn" style="display: block; margin-bottom: 10px; background-color: #CC3333; color: black; text-align: center;">
+                RECRUIT ENGINEER
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

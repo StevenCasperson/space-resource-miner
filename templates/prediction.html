@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>MISSION LOGISTICS PREDICTION</h2>
+
+{% if data.is_phenomenon %}
+<div style="background-color: #330000; border: 2px solid #FF4500; padding: 15px; margin-bottom: 20px;">
+    <h3 style="color: #FF4500; margin: 0;">WARNING: {{ data.phenomenon_name }} ENCOUNTER</h3>
+    <p style="color: #FF9999; margin: 5px 0;">This phenomenon contains high-energy fields. Mission success chance is reduced by {{ (data.risk_factor * 100)|int }}%.</p>
+</div>
+{% endif %}
+
+<div class="data-block">
+    <h3>TARGET: {{ data.resource_name }} {% if data.is_phenomenon %}(HARVESTED FROM ANOMALY){% endif %}</h3>
+    <p>ESTIMATED YIELD: {{ data.quantity }} grams</p>
+    <p>ESTIMATED MARKET VALUE: <span class="value-highlight">€{{ "{:,.2f}".format(data.total_value) }}</span></p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div class="data-block">
+        <h4>REQUIRED PERSONNEL</h4>
+        <p>HUMAN OPERATORS: <span class="value-highlight">{{ data.humans }}</span></p>
+        <p>AI DRONES: <span class="value-highlight">{{ data.ai_drones }}</span></p>
+    </div>
+    
+    <div class="data-block">
+        <h4>OPERATIONAL METRICS</h4>
+        <p>ESTIMATED DURATION: <span class="value-highlight">{{ data.time_hours }} Hours</span></p>
+        <p>PROJECTED COST: <span class="value-highlight">€{{ "{:,.2f}".format(data.total_cost) }}</span></p>
+        <p>NET PROFIT: <span class="value-highlight" style="color: {% if data.profit_margin > 0 %}#228B22{% else %}red{% endif %};">€{{ "{:,.2f}".format(data.profit_margin) }}</span></p>
+    </div>
+</div>
+
+<!-- MINING OPERATION CONSOLE -->
+<div style="border-top: 5px solid {% if data.is_phenomenon %}#FF4500{% else %}#CC99CC{% endif %}; margin-top: 30px; padding-top: 20px;">
+    <h3>EXECUTE EXTRACTION MISSION</h3>
+    <form action="/mine" method="post" style="display: flex; gap: 20px; align-items: flex-end;">
+        <input type="hidden" name="resource_id" value="{{ data.resource_id }}">
+        <input type="hidden" name="quantity" value="{{ data.quantity }}">
+        <input type="hidden" name="total_cost" value="{{ data.total_cost }}">
+        
+        <div>
+            <label>TARGET DROP ZONE (COUNTRY):</label><br>
+            <select name="target_country" class="lcars-input" style="width: 200px;">
+                {% for c in all_countries %}
+                <option value="{{ c.id }}" {% if session.get('selected_country_id') == c.id %}selected{% endif %}>
+                    {{ c.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>RE-ENTRY SYSTEM:</label><br>
+            <select name="delivery_method" class="lcars-input" style="width: 250px;">
+                <option value="parachute">STANDARD PARACHUTE (RISK: HIGH)</option>
+                <option value="pod" selected>THERMAL AERO-SHELL (RISK: LOW)</option>
+                <option value="tether">SPACE ELEVATOR TETHER (RISK: NONE)</option>
+            </select>
+        </div>
+
+        <button type="submit" style="background-color: {% if data.is_phenomenon %}#FF4500{% else %}#CC3333{% endif %}; color: white;">
+            {% if data.is_phenomenon %}AUTHORIZE ENCOUNTER{% else %}AUTHORIZE LAUNCH{% endif %}
+        </button>
+    </form>
+</div>
+
+<br>
+<a href="/scan?scan_id={{ scan_id }}&selected_index={{ resource_index }}" class="lcars-btn">RETURN TO SCANNER</a>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>MISSION STATUS REPORT</h2>
+
+<div class="data-block" style="border-left-color: {% if success %}#228B22{% else %}red{% endif %};">
+    <h1 style="color: {% if success %}#228B22{% else %}red{% endif %};">
+        {% if success %}MISSION SUCCESSFUL{% else %}MISSION FAILED{% endif %}
+    </h1>
+    <p style="font-size: 1.5em;">{{ message }}</p>
+</div>
+
+<div style="margin-top: 50px;">
+    {% if success %}
+        <a href="/resources" class="lcars-btn">VIEW INVENTORY (MARKET)</a>
+    {% endif %}
+    <a href="/" class="lcars-btn">RETURN TO SCANNER</a>
+</div>
+{% endblock %}

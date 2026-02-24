@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="lcars-container-inner">
+    <h2>FEDERATION SHIPYARDS</h2>
+    
+    <!-- Active Fleet -->
+    <div style="margin-bottom: 30px;">
+        <h3 style="border-bottom: 1px solid #FF9900; padding-bottom: 5px;">ACTIVE FLEET</h3>
+        {% if fleet %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px;">
+                {% for ship in fleet %}
+                <div style="background-color: #222; border: 2px solid {% if ship.is_active %}#FFD700{% else %}#444{% endif %}; padding: 15px; position: relative;">
+                    {% if ship.is_active %}
+                    <div style="position: absolute; top: -10px; right: 10px; background: #FFD700; color: black; padding: 2px 8px; font-weight: bold;">
+                        FLAGSHIP
+                    </div>
+                    {% endif %}
+                    
+                    <h4 style="color: #99CCFF; margin: 0;">{{ ship.name }}</h4>
+                    <span style="color: #888; font-size: 0.9em;">{{ ship['class'].upper() }} CLASS</span>
+                    
+                    <div style="margin-top: 10px; font-size: 0.9em;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>ARMOR:</span>
+                            <span style="color: {% if ship.current_armor < 50 %}red{% else %}#32CD32{% endif %};">
+                                {{ ship.current_armor|int }} / {{ ship.base_armor|int }}
+                            </span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>SHIELDS:</span>
+                            <span style="color: #00BFFF;">
+                                {{ ship.current_shield|int }} / {{ ship.base_shield|int }}
+                            </span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>CARGO:</span>
+                            <span>{{ ship.current_cargo|int }} / {{ ship.cargo_capacity|int }} g</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        {% if not ship.is_active %}
+                        <a href="{{ url_for('make_ship_active', ship_instance_id=ship.id) }}" class="lcars-btn" style="flex: 1; text-align: center; font-size: 0.8em;">
+                            DESIGNATE ACTIVE
+                        </a>
+                        {% endif %}
+                        
+                        {% if ship.current_armor < ship.base_armor %}
+                        <a href="{{ url_for('repair_hull', ship_instance_id=ship.id) }}" class="lcars-btn" style="flex: 1; text-align: center; font-size: 0.8em; background-color: #CC3333;">
+                            REPAIR HULL
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>NO SHIPS IN FLEET.</p>
+        {% endif %}
+    </div>
+
+    <!-- Ship Catalog -->
+    <div style="margin-bottom: 30px;">
+        <h3 style="border-bottom: 1px solid #FF9900; padding-bottom: 5px;">COMMISSION NEW STARSHIP</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+            {% for ship in catalog %}
+            <div style="background-color: #1a1a1a; border: 1px solid #666; padding: 15px;">
+                <h4 style="color: white; margin: 0;">{{ ship.name }}</h4>
+                <div style="color: #999; font-size: 0.8em; margin-bottom: 10px;">{{ ship['class'].upper() }} CLASS</div>
+                
+                <p style="font-size: 0.8em; color: #ccc;">{{ ship.description }}</p>
+                
+                <ul style="font-size: 0.8em; padding-left: 20px; color: #aaa;">
+                    <li>Armor: {{ ship.max_armor }}</li>
+                    <li>Shields: {{ ship.max_shield }}</li>
+                    <li>Cargo: {{ ship.cargo_capacity }} g</li>
+                </ul>
+                
+                <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #FFD700;">€{{ "{:,.0f}".format(ship.cost) }}</span>
+                    <a href="{{ url_for('buy_ship', ship_id=ship.id) }}" class="lcars-btn" style="font-size: 0.8em; background-color: #228B22; color: white;">
+                        PURCHASE
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Transport Vessels (Planetside) -->
+    <div style="margin-bottom: 30px;">
+        <h3 style="border-bottom: 1px solid #00BFFF; padding-bottom: 5px; color: #00BFFF;">PLANETSIDE FLEET</h3>
+        {% if transport_fleet %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px;">
+                {% for vessel in transport_fleet %}
+                <div style="background-color: #222; border: 2px solid {% if vessel.is_active %}#00BFFF{% else %}#444{% endif %}; padding: 15px; position: relative;">
+                    {% if vessel.is_active %}
+                    <div style="position: absolute; top: -10px; right: 10px; background: #00BFFF; color: black; padding: 2px 8px; font-weight: bold;">
+                        ACTIVE
+                    </div>
+                    {% endif %}
+                    
+                    <h4 style="color: #99CCFF; margin: 0;">{{ vessel.name }}</h4>
+                    <span style="color: #888; font-size: 0.9em;">{{ vessel.model_name }} ({{ vessel.type }})</span>
+                    
+                    <div style="margin-top: 10px; font-size: 0.9em;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>ARMOR:</span>
+                            <span>{{ vessel.current_armor|int }} / {{ vessel.max_armor|int }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>CAPACITY:</span>
+                            <span>{{ vessel.current_capacity_used|int }} / {{ vessel.max_capacity|int }} g</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        {% if not vessel.is_active %}
+                        <a href="{{ url_for('make_vessel_active', vessel_instance_id=vessel.id) }}" class="lcars-btn" style="flex: 1; text-align: center; font-size: 0.8em; background-color: #00BFFF; color: black;">
+                            ACTIVATE
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>NO TRANSPORT VESSELS.</p>
+        {% endif %}
+    </div>
+
+    <!-- Transport Catalog -->
+    <div>
+        <h3 style="border-bottom: 1px solid #00BFFF; padding-bottom: 5px; color: #00BFFF;">PURCHASE TRANSPORT CRAFT</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+            {% for v in transport_catalog %}
+            <div style="background-color: #1a1a1a; border: 1px solid #666; padding: 15px;">
+                <h4 style="color: white; margin: 0;">{{ v.name }}</h4>
+                <div style="color: #999; font-size: 0.8em; margin-bottom: 10px;">{{ v.type.upper() }}</div>
+                
+                <p style="font-size: 0.8em; color: #ccc;">{{ v.description }}</p>
+                
+                <ul style="font-size: 0.8em; padding-left: 20px; color: #aaa;">
+                    <li>Armor: {{ v.max_armor }}</li>
+                    <li>Capacity: {{ v.max_capacity }} g</li>
+                    <li>Base Speed: {{ v.base_speed }}</li>
+                </ul>
+                
+                <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #FFD700;">€{{ "{:,.0f}".format(v.cost) }}</span>
+                    <a href="{{ url_for('buy_vessel', vessel_id=v.id) }}" class="lcars-btn" style="font-size: 0.8em; background-color: #228B22; color: white;">
+                        PURCHASE
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

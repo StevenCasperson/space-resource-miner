@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="lcars-container-inner">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #00BFFF; margin-bottom: 10px;">
+        <h2>PLANETSIDE OPERATIONS: {{ planet.name }}</h2>
+        <div style="text-align: right; font-size: 0.8em; color: #00BFFF;">
+            GRAVITY: {{ planet.gravity }} G | ATMOSPHERE: {{ planet.atmosphere_density }} atm
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 20px;">
+        <!-- Tactical Surface Map -->
+        <div style="border: 2px solid #00BFFF; width: 800px; position: relative;" id="map-container">
+            <img src="{{ url_for('tactical_map', planet_id=planet.id, vessel_instance_id=vessel.id) }}?v={{ range(1, 99999)|random }}" 
+                 alt="Tactical Map" id="tactical-map" style="width: 100%; display: block;">
+            
+            <div style="background-color: #002233; padding: 5px; font-size: 0.8em; color: #00BFFF; display: flex; justify-content: space-between;">
+                <span>TACTICAL OVERLAY ACTIVE | UNIT: {{ vessel.model_name }} ({{ vessel.type }})</span>
+                <span>POS: [{{ vessel.current_x|int }}, {{ vessel.current_y|int }}]</span>
+            </div>
+        </div>
+        
+        <!-- Planetside Controls -->
+        <div style="width: 300px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="background-color: #222; padding: 15px; border: 1px solid #555;">
+                <h4 style="color: #FF9900; margin-top: 0;">VESSEL STATUS</h4>
+                
+                <p style="font-size: 0.9em; margin: 5px 0;">ARMOR: {{ vessel.current_armor|int }}/{{ vessel.max_armor|int }}</p>
+                <div style="width: 100%; height: 8px; background-color: #444; margin-bottom: 8px;">
+                    <div style="width: {{ (vessel.current_armor / vessel.max_armor * 100)|int }}%; height: 100%; background-color: #32CD32;"></div>
+                </div>
+
+                <p style="font-size: 0.9em; margin: 5px 0;">FUEL: {{ vessel.current_fuel|int }}/{{ vessel.max_fuel|int }}</p>
+                <div style="width: 100%; height: 8px; background-color: #444; margin-bottom: 8px;">
+                    <div style="width: {{ (vessel.current_fuel / vessel.max_fuel * 100)|int }}%; height: 100%; background-color: #FFD700;"></div>
+                </div>
+                
+                <p style="font-size: 0.9em; margin: 5px 0;">CARGO: {{ vessel.current_capacity_used|int }}/{{ vessel.max_capacity|int }}g</p>
+                <div style="width: 100%; height: 8px; background-color: #444; margin-bottom: 8px;">
+                    <div style="width: {{ (vessel.current_capacity_used / vessel.max_capacity * 100)|int }}%; height: 100%; background-color: #99CCFF;"></div>
+                </div>
+                
+                <div style="font-size: 0.8em; color: #888; margin-top: 10px;">
+                    EST. SPEED: {{ (vessel.base_speed / (planet.gravity * (1.0 + (vessel.current_capacity_used / vessel.max_capacity))))|round(1) }} km/unit
+                </div>
+                
+                <a href="{{ url_for('vessel_refuel', vessel_instance_id=vessel.id, planet_id=planet.id) }}" class="lcars-btn" style="font-size: 0.7em; background-color: #FF9900; color: black; display: block; text-align: center; margin-top: 5px;">
+                    REFUEL VESSEL
+                </a>
+            </div>
+
+            <div style="background-color: #111; padding: 10px; border: 1px solid #333; text-align: center;">
+                <p style="margin: 0 0 10px 0; font-size: 0.8em; color: #666;">NAVIGATE (ARROWS / WASD)</p>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 120px; margin: 0 auto;">
+                    <div></div>
+                    <a href="{{ url_for('vessel_move', vessel_instance_id=vessel.id, planet_id=planet.id, dx=0, dy=-1) }}" class="lcars-btn" style="padding: 5px;">▲</a>
+                    <div></div>
+                    <a href="{{ url_for('vessel_move', vessel_instance_id=vessel.id, planet_id=planet.id, dx=-1, dy=0) }}" class="lcars-btn" style="padding: 5px;">◀</a>
+                    <a href="{{ url_for('vessel_collect', vessel_instance_id=vessel.id, planet_id=planet.id) }}" class="lcars-btn" style="padding: 5px; background-color: #FFD700; color: black;" title="COLLECT (C)">●</a>
+                    <a href="{{ url_for('vessel_move', vessel_instance_id=vessel.id, planet_id=planet.id, dx=1, dy=0) }}" class="lcars-btn" style="padding: 5px;">▶</a>
+                    <div></div>
+                    <a href="{{ url_for('vessel_move', vessel_instance_id=vessel.id, planet_id=planet.id, dx=0, dy=1) }}" class="lcars-btn" style="padding: 5px;">▼</a>
+                    <div></div>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+                <h5 style="margin: 5px 0; color: #888;">UPGRADES</h5>
+                {% if not vessel.upgraded_liquid %}
+                <a href="{{ url_for('vessel_upgrade', vessel_instance_id=vessel.id, planet_id=planet.id, upgrade_type='liquid') }}" class="lcars-btn" style="font-size: 0.7em; background-color: #4B0082;">LIQUID STORAGE (€250k)</a>
+                {% endif %}
+                
+                {% if not vessel.upgraded_gas %}
+                <a href="{{ url_for('vessel_upgrade', vessel_instance_id=vessel.id, planet_id=planet.id, upgrade_type='gas') }}" class="lcars-btn" style="font-size: 0.7em; background-color: #4B0082;">GAS STORAGE (€250k)</a>
+                {% endif %}
+            </div>
+
+            <a href="{{ url_for('vessel_return', vessel_instance_id=vessel.id, planet_id=planet.id) }}" class="lcars-btn" style="background-color: #FF4500; color: black; text-align: center; margin-top: 10px;">
+                RETURN TO SHIP
+            </a>
+            
+            {% if teleporter_unlocked %}
+            <a href="{{ url_for('teleport', planet_id=planet.id) }}" class="lcars-btn" style="background-color: #00FF00; color: black; text-align: center; font-weight: bold;">
+                EMERGENCY TELEPORT
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('keydown', function(event) {
+    let dx = 0;
+    let dy = 0;
+    let moved = false;
+    let key = event.key.toLowerCase();
+    
+    if (key === 'arrowup' || key === 'w') {
+        dy = -1; moved = true;
+    } else if (key === 'arrowdown' || key === 's') {
+        dy = 1; moved = true;
+    } else if (key === 'arrowleft' || key === 'a') {
+        dx = -1; moved = true;
+    } else if (key === 'arrowright' || key === 'd') {
+        dx = 1; moved = true;
+    } else if (key === 'c') {
+        window.location.href = "{{ url_for('vessel_collect', vessel_instance_id=vessel.id, planet_id=planet.id) }}";
+    }
+
+    if (moved) {
+        event.preventDefault();
+        window.location.href = `/vessel_move/{{ vessel.id }}/{{ planet.id }}/${dx}/${dy}`;
+    }
+});
+</script>
+{% endblock %}

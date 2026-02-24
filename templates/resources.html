@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>STRATEGIC RESOURCE RESERVE & DIPLOMACY</h2>
+<h3>INVENTORY: {{ session.get('selected_country_name') }}</h3>
+
+{% if market_data %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+        {% for item in market_data %}
+        <div class="data-block" style="border-left: 5px solid {{ item.color }};">
+            <h3 style="color: {{ item.color }};">{{ item.name }}</h3>
+            <p>STOCKPILE: {{ item.quantity }}g</p>
+            <p>MARKET BASE: €{{ item.base_value }}/g</p>
+            
+            <div style="margin-top: 10px; background-color: #222; padding: 10px;">
+                <strong>INCOMING DIPLOMATIC OFFERS:</strong>
+                <ul style="list-style: none; padding: 0;">
+                    {% for bid in item.bids %}
+                    <li style="border-bottom: 1px solid #444; padding: 10px 0; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="color: #CC99CC;">{{ bid.buyer_name }}</strong><br>
+                            <span style="font-size: 0.8em; color: {% if bid.affinity > 20 %}#228B22{% elif bid.affinity < -10 %}#CC3333{% else %}#AAA{% endif %};">
+                                RELATION: {{ bid.affinity }} (Affinity)
+                            </span>
+                        </div>
+                        
+                        <div style="text-align: right;">
+                            <span style="color: #228B22; font-weight: bold; display: block;">€{{ "{:,.2f}".format(bid.price_per_gram) }}/g</span>
+                            <span style="font-size: 0.8em; color: #AAA;">TOTAL: €{{ "{:,.0f}".format(bid.total_offer) }}</span>
+                            
+                            <form action="/sell" method="post" style="margin-top: 5px;">
+                                <input type="hidden" name="resource_id" value="{{ item.resource_id }}">
+                                <input type="hidden" name="quantity" value="{{ item.quantity }}">
+                                <input type="hidden" name="buyer_id" value="{{ bid.buyer_id }}">
+                                <input type="hidden" name="price_per_gram" value="{{ bid.price_per_gram }}">
+                                
+                                <button type="submit" class="lcars-btn" style="font-size: 0.7em; background-color: #228B22; width: 100%;">
+                                    ACCEPT DEAL
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="data-block">
+        <p>NO ASSETS IN STRATEGIC RESERVE.</p>
+        <p>RECOMMENDATION: INITIATE MINING OPERATIONS IMMEDIATELY.</p>
+    </div>
+{% endif %}
+{% endblock %}
